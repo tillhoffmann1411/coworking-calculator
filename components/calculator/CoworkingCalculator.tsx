@@ -26,6 +26,7 @@ import { SectionCard } from "./SectionCard";
 import { MetricCard } from "./MetricCard";
 import { BreakdownBar } from "./BreakdownBar";
 import { RampUpChart } from "./RampUpChart";
+import { ShareButton } from "./ShareButton";
 import {
   calculate,
   defaultInputs,
@@ -111,18 +112,19 @@ export function CoworkingCalculator() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {isProfit ? (
-              <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 gap-1.5">
+              <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 gap-1.5 hidden sm:inline-flex">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Profitable
               </Badge>
             ) : (
-              <Badge className="bg-red-100 text-red-600 border-red-200 gap-1.5">
+              <Badge className="bg-red-100 text-red-600 border-red-200 gap-1.5 hidden sm:inline-flex">
                 <XCircle className="h-3.5 w-3.5" />
                 Not profitable
               </Badge>
             )}
+            <ShareButton inputs={inputs} results={results} />
           </div>
         </div>
       </header>
@@ -132,38 +134,39 @@ export function CoworkingCalculator() {
           {/* Left: Inputs */}
           <div className="space-y-4">
             <Tabs defaultValue="space" className="w-full">
-              <TabsList className="bg-white border border-slate-200 shadow-sm p-1 h-auto flex-wrap gap-1 w-full justify-start">
+              <TabsList className="bg-white border border-slate-200 shadow-sm p-1 !h-auto gap-1 w-full justify-start overflow-x-auto no-scrollbar flex-nowrap">
                 <TabsTrigger
                   value="space"
-                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2"
+                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2 flex-shrink-0 flex-none"
                 >
                   <Building2 className="h-3.5 w-3.5" />
                   Space
                 </TabsTrigger>
                 <TabsTrigger
                   value="desks"
-                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2"
+                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2 flex-shrink-0 flex-none"
                 >
                   <Armchair className="h-3.5 w-3.5" />
                   Desks
                 </TabsTrigger>
                 <TabsTrigger
                   value="meeting"
-                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2"
+                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2 flex-shrink-0 flex-none"
                 >
                   <DoorOpen className="h-3.5 w-3.5" />
-                  Meeting Rooms
+                  <span className="hidden sm:inline">Meeting Rooms</span>
+                  <span className="sm:hidden">Meetings</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="ancillary"
-                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2"
+                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2 flex-shrink-0 flex-none"
                 >
                   <Coffee className="h-3.5 w-3.5" />
                   Extras
                 </TabsTrigger>
                 <TabsTrigger
                   value="costs"
-                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2"
+                  className="data-[state=active]:bg-blue-600 data-[state=active]:text-white text-slate-600 text-xs gap-1.5 px-3 py-2 flex-shrink-0 flex-none"
                 >
                   <Wallet className="h-3.5 w-3.5" />
                   Costs

@@ -84,7 +84,9 @@ export interface MonthlyResults {
 
 export interface CalculatorResults {
   atTarget: MonthlyResults;
-  atBreakEven: { occupancy: number };
+  // `occupancy` is null when break-even is not reachable even at 100 %
+  // occupancy, i.e. costs exceed the revenue ceiling.
+  atBreakEven: { occupancy: number | null };
   paybackMonths: number | null;
   totalDesks: number;
   sellableSqm: number;
@@ -181,8 +183,11 @@ export function calculate(inputs: CalculatorInputs): CalculatorResults {
   const totalDesks = inputs.desks.fixedDesks + inputs.desks.flexDesks;
   const sellableSqm = inputs.space.totalSqm * (inputs.space.sellableRatio / 100);
 
-  // Find break-even occupancy (binary search)
-  let breakEvenOccupancy = 100;
+  // Find break-even occupancy by sweeping from 0 %. If even at 100 %
+  // occupancy the business can't cover its costs, break-even is unreachable
+  // and we return null so the UI can communicate that clearly instead of
+  // misleading the user with "100 %".
+  let breakEvenOccupancy: number | null = null;
   for (let occ = 0; occ <= 100; occ += 0.5) {
     const result = calculateMonthly(inputs, occ);
     if (result.ebitda >= 0) {

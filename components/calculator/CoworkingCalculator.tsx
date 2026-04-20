@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -20,18 +20,17 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
+  RotateCcw,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { NumberInput } from "./NumberInput";
 import { SectionCard } from "./SectionCard";
 import { MetricCard } from "./MetricCard";
 import { BreakdownBar } from "./BreakdownBar";
 import { RampUpChart } from "./RampUpChart";
 import { ShareButton } from "./ShareButton";
-import {
-  calculate,
-  defaultInputs,
-  type CalculatorInputs,
-} from "@/lib/calculator";
+import { usePersistedInputs } from "./usePersistedInputs";
+import { calculate } from "@/lib/calculator";
 import {
   Tooltip,
   TooltipContent,
@@ -51,9 +50,19 @@ const fmtShort = (n: number) => {
 };
 
 export function CoworkingCalculator() {
-  const [inputs, setInputs] = useState<CalculatorInputs>(defaultInputs);
+  const { inputs, setInputs, resetInputs } = usePersistedInputs();
 
   const results = useMemo(() => calculate(inputs), [inputs]);
+
+  const handleReset = () => {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm("Reset all inputs to their default values?")
+    ) {
+      return;
+    }
+    resetInputs();
+  };
 
   const setSpace = (key: keyof typeof inputs.space, value: number) =>
     setInputs((p) => ({ ...p, space: { ...p.space, [key]: value } }));
@@ -92,7 +101,13 @@ export function CoworkingCalculator() {
 
   const breakEven = results.atBreakEven.occupancy;
   const breakEvenVariant =
-    breakEven <= 60 ? "positive" : breakEven <= 80 ? "warning" : "negative";
+    breakEven === null
+      ? "negative"
+      : breakEven <= 60
+        ? "positive"
+        : breakEven <= 80
+          ? "warning"
+          : "negative";
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
@@ -112,7 +127,7 @@ export function CoworkingCalculator() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {isProfit ? (
               <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 gap-1.5 hidden sm:inline-flex">
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -124,6 +139,16 @@ export function CoworkingCalculator() {
                 Not profitable
               </Badge>
             )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleReset}
+              aria-label="Reset inputs to defaults"
+              title="Reset to defaults"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span className="hidden md:inline">Reset</span>
+            </Button>
             <ShareButton inputs={inputs} results={results} />
           </div>
         </div>
@@ -595,9 +620,9 @@ export function CoworkingCalculator() {
               <div className="grid grid-cols-2 gap-3">
                 <MetricCard
                   label="Break-Even Occupancy"
-                  value={`${breakEven.toFixed(0)}%`}
+                  value={breakEven === null ? "N/A" : `${breakEven.toFixed(0)}%`}
                   variant={breakEvenVariant}
-                  tooltip="The occupancy rate at which revenue equals all monthly costs."
+                  tooltip="The occupancy rate at which revenue equals all monthly costs. Shown as N/A when costs exceed revenue even at 100 % occupancy."
                 />
                 <MetricCard
                   label="CapEx Payback"
@@ -644,10 +669,21 @@ export function CoworkingCalculator() {
               <div className="bg-red-50 border border-red-200 rounded-xl p-3 flex items-start gap-2">
                 <XCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
                 <p className="text-xs text-red-700">
-                  Not profitable at {inputs.occupancy.targetOccupancy}%
-                  occupancy. You need{" "}
-                  <strong>{breakEven.toFixed(0)}% occupancy</strong> to break
-                  even. Consider reducing costs or increasing prices.
+                  {breakEven === null ? (
+                    <>
+                      Not profitable at any occupancy level — costs exceed
+                      revenue even at 100 % occupancy. Reduce costs or
+                      increase pricing to reach break-even.
+                    </>
+                  ) : (
+                    <>
+                      Not profitable at {inputs.occupancy.targetOccupancy}%
+                      occupancy. You need{" "}
+                      <strong>{breakEven.toFixed(0)}% occupancy</strong> to
+                      break even. Consider reducing costs or increasing
+                      prices.
+                    </>
+                  )}
                 </p>
               </div>
             )}
@@ -796,8 +832,8 @@ export function CoworkingCalculator() {
                   {
                     label: "Break-even occupancy",
                     benchmark: "55–70%",
-                    yours: `${breakEven.toFixed(0)}%`,
-                    good: breakEven <= 70,
+                    yours: breakEven === null ? "N/A" : `${breakEven.toFixed(0)}%`,
+                    good: breakEven !== null && breakEven <= 70,
                   },
                   {
                     label: "EBITDA margin (stable)",

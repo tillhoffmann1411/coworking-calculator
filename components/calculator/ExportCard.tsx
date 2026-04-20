@@ -370,8 +370,8 @@ export const ExportCard = forwardRef<HTMLDivElement, ExportCardProps>(
       {
         label: "Break-even occupancy",
         benchmark: "55–70%",
-        yours: `${breakEven.toFixed(0)}%`,
-        good: breakEven <= 70,
+        yours: breakEven === null ? "N/A" : `${breakEven.toFixed(0)}%`,
+        good: breakEven !== null && breakEven <= 70,
       },
       {
         label: "EBITDA margin (stable)",
@@ -492,9 +492,21 @@ export const ExportCard = forwardRef<HTMLDivElement, ExportCardProps>(
           />
           <StatTile
             label="Break-Even Occupancy"
-            value={`${breakEven.toFixed(0)}%`}
-            sub={`vs. ${inputs.occupancy.targetOccupancy}% target`}
-            accent={breakEven <= 60 ? "emerald" : breakEven <= 80 ? "amber" : "red"}
+            value={breakEven === null ? "N/A" : `${breakEven.toFixed(0)}%`}
+            sub={
+              breakEven === null
+                ? "unreachable at 100 %"
+                : `vs. ${inputs.occupancy.targetOccupancy}% target`
+            }
+            accent={
+              breakEven === null
+                ? "red"
+                : breakEven <= 60
+                  ? "emerald"
+                  : breakEven <= 80
+                    ? "amber"
+                    : "red"
+            }
           />
           <StatTile
             label="CapEx Payback"
